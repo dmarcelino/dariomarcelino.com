@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local-only docs — this repo is public because of GitHub Pages.
+README.md
+AGENTS.md

@@ -1,0 +1,16 @@
+{
+  "name": "dariomarcelino.com",
+  "version": "1.0.0",
+  "description": "Personal website and blog of Dario Marcelino.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "serve": "node src/serve.mjs",
+    "dev": "node src/build.mjs && node src/serve.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^16.4.1"
+  }
+}

@@ -8,9 +8,9 @@ export const site = {
   description: 'Personal site and notes of Dário Marcelino.',
   lang: 'en',
   locale: 'en_GB',
-  avatar: '/avatar.png',
+  avatar: '/avatar.jpg',
   // Fallback social preview image for pages without one of their own.
-  ogImage: '/avatar.png',
+  ogImage: '/avatar.jpg',
   nav: [
     { href: '/', label: 'Home' },
     { href: '/dario/', label: 'Dário' },

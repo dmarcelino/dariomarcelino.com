@@ -65,7 +65,7 @@ export const layout = ({
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${absolute(site.ogImage)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/avatar.png">
+  <link rel="apple-touch-icon" href="/avatar.jpg">
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.title)}" href="/rss.xml">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="stylesheet" href="/style.css">${structuredData}

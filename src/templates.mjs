@@ -35,13 +35,17 @@ export const layout = ({
   path,
   body,
   ogType = 'website',
+  article = null,
   jsonLd = null,
   bodyClass = '',
 }) => {
   const canonical = absolute(path);
   const pageTitle = path === '/' ? title : `${title} — ${site.title}`;
   const structuredData = jsonLd
-    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLd)
+        .replace(/</g, '\\u003c')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029')}</script>`
     : '';
 
   return `<!doctype html>
@@ -60,6 +64,10 @@ export const layout = ({
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${absolute(site.ogImage)}">
+${article ? `  <meta property="article:published_time" content="${escapeHtml(article.published)}">
+  <meta property="article:modified_time" content="${escapeHtml(article.modified)}">
+  <meta property="article:author" content="${absolute(site.authorProfile)}">
+${article.tags.map((tag) => `  <meta property="article:tag" content="${escapeHtml(tag)}">`).join('\n')}` : ''}
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">

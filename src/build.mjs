@@ -29,6 +29,19 @@ marked.setOptions({ gfm: true, breaks: false });
 // <pre> blocks, which is significant.
 const renderMarkdown = (md) => marked.parse(md).trim();
 
+const personId = absolute(site.authorProfile) + '#person';
+const personReference = { '@id': personId };
+const personLd = () => ({
+  '@type': 'Person',
+  '@id': personId,
+  name: site.author,
+  url: absolute(site.authorProfile),
+  image: absolute(site.avatar),
+  jobTitle: site.authorJobTitle,
+  sameAs: site.authorProfiles,
+  knowsAbout: site.authorKnowsAbout,
+});
+
 const SLUG_RE = /^(?:(\d{4}-\d{2}-\d{2})-)?(.+)\.md$/;
 
 async function readPosts() {
@@ -50,12 +63,22 @@ async function readPosts() {
     if (!date) throw new Error(`posts/${file}: missing "date" in frontmatter or filename`);
     if (!data.description) throw new Error(`posts/${file}: missing "description" in frontmatter`);
 
+    const section = data.section === undefined ? undefined : String(data.section).trim();
+    if (data.section !== undefined && (data.section === null || !section)) {
+      throw new Error(`posts/${file}: "section" must not be empty`);
+    }
+    const updated = data.updated === undefined ? date : toIsoDate(data.updated, file);
+    if (updated < date) {
+      throw new Error(`posts/${file}: "updated" must be on or after "date"`);
+    }
+
     posts.push({
       slug,
       title: String(data.title),
       description: String(data.description),
       date,
-      updated: data.updated ? toIsoDate(data.updated, file) : date,
+      updated,
+      section,
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       url: `/blog/${slug}/`,
       html: renderMarkdown(content),
@@ -122,12 +145,16 @@ function rssXml(posts, buildDate) {
       <link>${absolute(post.url)}</link>
       <guid isPermaLink="true">${absolute(post.url)}</guid>
       <pubDate>${new Date(`${post.date}T00:00:00Z`).toUTCString()}</pubDate>
+      <dc:creator>${xml(site.author)}</dc:creator>
+      <dcterms:modified>${post.updated}</dcterms:modified>
+${post.tags.map((tag) => `      <category>${xml(tag)}</category>`).join('\n')}
       <description>${xml(post.description)}</description>
+      <content:encoded>${xml(post.html)}</content:encoded>
     </item>`
     )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
   <channel>
     <title>${xml(site.title)}</title>
     <link>${site.url}/</link>
@@ -150,13 +177,6 @@ async function build() {
   const home = await readContentPage('home');
   const about = await readContentPage('dario');
 
-  const personLd = {
-    '@type': 'Person',
-    name: site.author,
-    url: absolute('/'),
-    image: absolute(site.avatar),
-  };
-
   await writePage(
     '/',
     layout({
@@ -166,11 +186,10 @@ async function build() {
       body: homeBody(home.html, posts.slice(0, 3)),
       jsonLd: {
         '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: site.title,
-        url: absolute('/'),
-        description: site.description,
-        author: personLd,
+        '@graph': [
+          { '@type': 'WebSite', '@id': absolute('/') + '#website', name: site.title, url: absolute('/'), description: site.description, author: { '@id': personId } },
+          personLd(),
+        ],
       },
     })
   );
@@ -183,7 +202,13 @@ async function build() {
       path: '/dario/',
       ogType: 'profile',
       body: pageBody(about.html),
-      jsonLd: { '@context': 'https://schema.org', ...personLd, description: about.description },
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'ProfilePage', '@id': absolute('/dario/') + '#profilepage', name: about.title, url: absolute('/dario/'), description: about.description, mainEntity: personReference },
+          personLd(),
+        ],
+      },
     })
   );
 
@@ -196,16 +221,22 @@ async function build() {
       body: blogIndexBody(posts),
       jsonLd: {
         '@context': 'https://schema.org',
-        '@type': 'Blog',
-        name: `${site.title} — Blog`,
-        url: absolute('/blog/'),
-        author: personLd,
-        blogPost: posts.map((post) => ({
+        '@graph': [{
+          '@type': 'Blog',
+          '@id': absolute('/blog/') + '#blog',
+          name: `${site.title} — Blog`,
+          url: absolute('/blog/'),
+          author: personReference,
+          blogPost: posts.map((post) => ({
           '@type': 'BlogPosting',
+          '@id': absolute(post.url) + '#article',
           headline: post.title,
           url: absolute(post.url),
           datePublished: post.date,
+          dateModified: post.updated,
+          author: personReference,
         })),
+        }, personLd()],
       },
     })
   );
@@ -219,17 +250,27 @@ async function build() {
         path: post.url,
         ogType: 'article',
         body: postBody(post),
+        article: { published: post.date, modified: post.updated, tags: post.tags },
         jsonLd: {
           '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: post.title,
-          description: post.description,
-          datePublished: post.date,
-          dateModified: post.updated,
-          url: absolute(post.url),
-          mainEntityOfPage: absolute(post.url),
-          author: personLd,
-          keywords: post.tags.join(', ') || undefined,
+          '@graph': [
+            {
+              '@type': 'BlogPosting',
+              '@id': absolute(post.url) + '#article',
+              headline: post.title,
+              description: post.description,
+              datePublished: post.date,
+              dateModified: post.updated,
+              url: absolute(post.url),
+              inLanguage: site.lang,
+              isPartOf: { '@id': absolute('/blog/') + '#blog' },
+              mainEntityOfPage: { '@id': absolute(post.url) },
+              author: personReference,
+              ...(post.section ? { articleSection: post.section } : {}),
+              keywords: post.tags.join(', ') || undefined,
+            },
+            personLd(),
+          ],
         },
       })
     );

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node src/build.mjs",
+    "validate": "node scripts/validate-output.mjs",
     "serve": "node src/serve.mjs",
     "dev": "node src/build.mjs && node src/serve.mjs"
   },

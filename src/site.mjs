@@ -5,6 +5,23 @@ export const site = {
   title: 'Dário Marcelino',
   // Used as the visible name in the header, nav and structured data.
   author: 'Dário Marcelino',
+  authorProfile: '/dario/',
+  authorProfiles: [
+    'https://github.com/dmarcelino',
+    'https://www.linkedin.com/in/dmarcelino/',
+  ],
+  authorJobTitle: 'Software engineer and technical lead',
+  authorKnowsAbout: [
+    'Java',
+    'Python',
+    'Amazon Web Services',
+    'distributed systems',
+    'technical design',
+    'product delivery',
+    'engineering coaching',
+    'Home Assistant',
+    'Raspberry Pi',
+  ],
   description: 'Personal site and notes of Dário Marcelino.',
   lang: 'en',
   locale: 'en_GB',

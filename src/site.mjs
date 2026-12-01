@@ -32,6 +32,13 @@ export const site = {
     { href: '/', label: 'Home' },
     { href: '/dario/', label: 'Dário' },
     { href: '/blog/', label: 'Blog' },
+    { label: 'Projects', children: [
+      { label: 'Tabby plugins', children: [
+        { href: 'https://tabby-tomux.dariomarcelino.com', label: 'tomux' },
+        { href: 'https://tabby-drop-n-paste.dariomarcelino.com', label: 'drop-n-paste' },
+        { href: 'https://tabby-bell-indicator.dariomarcelino.com', label: 'bell-indicator' },
+      ] },
+    ] },
   ],
 };
 

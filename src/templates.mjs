@@ -17,13 +17,13 @@ export const displayDate = (iso) =>
     timeZone: 'UTC',
   });
 
-const navHtml = (activePath) =>
-  site.nav
-    .map(({ href, label }) => {
-      const current = href === activePath ? ' aria-current="page"' : '';
-      return `<a href="${href}"${current}>${escapeHtml(label)}</a>`;
-    })
-    .join('\n          ');
+const navItem = ({ href, label, children }, activePath) => {
+  if (children) return `<details class="nav-menu"><summary>${escapeHtml(label)}</summary><div class="nav-panel">${children.map((child) => navItem(child, activePath)).join('')}</div></details>`;
+  const current = href === activePath ? ' aria-current="page"' : '';
+  return `<a href="${escapeHtml(href)}"${current}>${escapeHtml(label)}</a>`;
+};
+
+const navHtml = (activePath) => site.nav.map((item) => navItem(item, activePath)).join('\n          ');
 
 /**
  * The single HTML shell every page goes through. Everything a crawler or a

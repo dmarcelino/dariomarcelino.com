@@ -5,3 +5,4 @@ dist/
 # Local-only docs — this repo is public because of GitHub Pages.
 README.md
 AGENTS.md
+CLAUDE.md

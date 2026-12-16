@@ -37,6 +37,7 @@ export const site = {
         { href: 'https://tabby-tomux.dariomarcelino.com', label: 'tomux' },
         { href: 'https://tabby-drop-n-paste.dariomarcelino.com', label: 'drop-n-paste' },
         { href: 'https://tabby-bell-indicator.dariomarcelino.com', label: 'bell-indicator' },
+        { href: 'https://tabby-browser-picker.dariomarcelino.com', label: 'browser-picker' },
       ] },
     ] },
   ],
